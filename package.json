@@ -1,0 +1,26 @@
+{
+  "name": "-week-11-convert-a-javascript-module-to-typescript",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niyomubyeyi150-sudo/-Week-11-Convert-a-JavaScript-Module-to-TypeScript.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/niyomubyeyi150-sudo/-Week-11-Convert-a-JavaScript-Module-to-TypeScript/issues"
+  },
+  "homepage": "https://github.com/niyomubyeyi150-sudo/-Week-11-Convert-a-JavaScript-Module-to-TypeScript#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "dotenv": "^8.2.0",
+    "node-fetch": "^3.3.2",
+    "typescript": "^7.0.2"
+  }
+}
