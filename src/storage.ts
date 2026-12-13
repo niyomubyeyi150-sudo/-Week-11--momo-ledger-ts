@@ -1,4 +1,3 @@
-
 import { readFile, writeFile } from "node:fs/promises";
 import type { Ledger } from "./types.js";
 
