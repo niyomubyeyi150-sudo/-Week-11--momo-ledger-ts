@@ -14,7 +14,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/niyomubyeyi150-sudo/-Week-11--momo-ledger-ts/issues"
   },
