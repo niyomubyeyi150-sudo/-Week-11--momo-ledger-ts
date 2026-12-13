@@ -1,17 +1,22 @@
 
+import { fileURLToPath } from "node:url";
 import { loadLedger, saveLedger } from "./storage.js";
 import {
   addTransaction,
   listTransactions,
   getBalance,
 } from "./ledger.js";
-import { getSummary } from "./summary.js";
-import { formatAmount, formatDate } from "./format.js";
+import { getTotalsByType } from "./summary.js";
+import { formatMoney, formatDate } from "./format.js";
 import type {
   NewTransaction,
   Transaction,
   TransactionType,
 } from "./types.js";
+
+const DATA_FILE = fileURLToPath(
+  new URL("../data/transactions.json", import.meta.url)
+);
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -62,7 +67,7 @@ function formatTransaction(transaction: Transaction): string {
       return assertNever(transaction);
   }
 
-  return `${type} | ${formatAmount(transaction.amount)} | ${formatDate(transaction.date)}`;
+  return `${type} | ${formatMoney(transaction.amount)} | ${formatDate(transaction.date)}`;
 }
 
 function createTransaction(
@@ -102,7 +107,7 @@ function createTransaction(
 }
 
 async function main(): Promise<void> {
-  const ledger = await loadLedger();
+  const ledger = await loadLedger(DATA_FILE);
 
   switch (command) {
     case "list": {
@@ -121,17 +126,22 @@ async function main(): Promise<void> {
     }
 
     case "summary": {
-      const summary = getSummary(ledger);
+      const totals = getTotalsByType(ledger);
 
-      console.log("\nMO MO LEDGER SUMMARY");
+      const totalFees = ledger.transactions.reduce(
+        (total, transaction) => total + transaction.fee,
+        0
+      );
+
+      console.log("\nMOMO LEDGER SUMMARY");
       console.log("-------------------");
-      console.log("Balance:", formatAmount(getBalance(ledger)));
-      console.log("Sent:", formatAmount(summary.totalSent));
-      console.log("Received:", formatAmount(summary.totalReceived));
-      console.log("Withdrawn:", formatAmount(summary.totalWithdrawn));
-      console.log("Airtime:", formatAmount(summary.totalAirtime));
-      console.log("Fees:", formatAmount(summary.totalFees));
-      console.log("Transactions:", summary.transactionCount);
+      console.log("Balance:", formatMoney(getBalance(ledger)));
+      console.log("Sent:", formatMoney(totals.send));
+      console.log("Received:", formatMoney(totals.receive));
+      console.log("Withdrawn:", formatMoney(totals.withdraw));
+      console.log("Airtime:", formatMoney(totals.airtime));
+      console.log("Fees:", formatMoney(totalFees));
+      console.log("Transactions:", ledger.transactions.length);
 
       break;
     }
@@ -151,7 +161,7 @@ async function main(): Promise<void> {
       const transaction = createTransaction(type, amount, description);
 
       addTransaction(ledger, transaction);
-      await saveLedger(ledger);
+      await saveLedger(DATA_FILE, ledger);
 
       console.log("Transaction added successfully.");
       break;
